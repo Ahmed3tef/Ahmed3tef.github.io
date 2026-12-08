@@ -1,0 +1,53 @@
+/* Full-screen layout.
+
+   This sheet deliberately overrides four declarations from app.css, which is the
+   generated design system and stays untouched:
+     .dk-wrap  max-width 1360px -> none       (fill the viewport)
+     .dk-wrap  adds height 100dvh, margin 0    (no letterboxing)
+     .dk       aspect-ratio 16/9 -> auto       (fill the viewport)
+     html/body adds height 100%, overscroll-behavior none, overflow hidden
+   Everything else here sizes the stack map host. */
+
+<style>
+      /* Full-screen layout: the deck fills the viewport instead of a capped 16:9 box. */
+      html,
+      body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+body {
+  overflow: hidden;
+}
+#root {
+  height: 100%;
+}
+.dk-wrap {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+}
+.dk {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* STACK slide: neural stack map fills the slide */
+.dk-stack3d {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.dk-stack3d-host {
+  --stk3d-height: calc(100dvh - var(--bar) - 4.4cqw);
+  --stk3d-height-mobile: calc(100dvh - var(--bar) - 4.4cqw);
+}
+@media (max-width: 720px) {
+  .dk-stack3d-host {
+    --stk3d-height: calc(100dvh - var(--bar) - 36px);
+    --stk3d-height-mobile: calc(100dvh - var(--bar) - 36px);
+  }
+}

@@ -1,0 +1,43 @@
+// What each tool was actually used on. Source: the CV (general version), tech named
+// per role. Nothing else is claimed.
+// Tool -> projects. Source: Ahmed's CV (general version), tech named per role. Nothing else is claimed.
+export const AIP = [
+  "Wide Technology",
+  "PREEZY",
+  "Nzmly",
+  "Excellent Protection",
+];
+export const PROJ = {
+  react: ["Rattel", "Roayak", "PREEZY", "Freezone360", "ICON"],
+  next: ["Nzmly", "PREEZY", "Freezone360"],
+  angular: ["Enaya", "Hayen", "USOS"],
+  ts: ["Enaya", "Hayen", "USOS", "Nzmly", "Rattel", "Roayak", "PREEZY"],
+  js: ["ICON"],
+  html: ["Every project"],
+  css: ["Every project"],
+  query: ["Rattel", "Roayak", "PREEZY"],
+  zustand: ["PREEZY"],
+  redux: ["Freezone360"],
+  tailwind: ["PREEZY", "ICON"],
+  mui: ["Rattel", "ICON"],
+  chakra: ["Roayak"],
+  rhf: ["Roayak"],
+  zod: ["Rattel"],
+  storybook: ["Rattel"],
+  rn: ["PREEZY"],
+  rxjs: ["Enaya", "Hayen", "USOS"],
+  signals: ["Enaya", "Hayen", "USOS"],
+  rest: ["Enaya", "Hayen", "USOS"],
+  nest: ["Nzmly"],
+  mysql: ["Freezone360"],
+  jest: ["PREEZY"],
+  supabase: ["PREEZY"],
+  ai: AIP,
+  claude: AIP,
+  gpt: AIP,
+  antigravity: AIP,
+  express: ["Freezone360"],
+  graphql: ["Nzmly"],
+  node: ["Freezone360"],
+  git: ["Every project"],
+};
