@@ -19,7 +19,7 @@ export function drawScene(view) {
     NODES,
     paths,
     sides,
-    agImg,
+    rasters,
     act,
     near,
   } = view;
@@ -253,13 +253,9 @@ export function drawScene(view) {
     ctx.strokeStyle = `rgba(${rgb},0.95)`;
     ctx.lineWidth = Math.max(1.2, 1.8 * p.s);
     ctx.stroke();
-    if (
-      n.id === "antigravity" &&
-      agImg &&
-      agImg.complete &&
-      agImg.naturalWidth
-    ) {
-      ctx.drawImage(agImg, x - r * 0.62, y - r * 0.62, r * 1.24, r * 1.24);
+    const raster = rasters[n.id];
+    if (raster && raster.complete && raster.naturalWidth) {
+      ctx.drawImage(raster, x - r * 0.62, y - r * 0.62, r * 1.24, r * 1.24);
     } else if (paths[n.id]) {
       ctx.save();
       ctx.translate(x, y);

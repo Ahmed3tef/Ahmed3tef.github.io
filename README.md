@@ -34,7 +34,7 @@ js/
       graph-spec.js     cores, hubs, leaves, shared foundations
 assets/
   brand/              the mark, the social preview image
-  logos/              the seven logo tiles on the cover
+  logos/              the seven logo tiles on the cover, and the Zustand mark
   work/               the portrait and the seven project screenshots
   fonts/              empty on purpose, see its README
 ```
@@ -61,6 +61,10 @@ monogram instead.
 SVG path string drawn on a 24x24 grid (y down). The renderer builds one `Path2D` per icon
 and fills it with the node's colour, so the path must be a filled shape: outlines and
 stroke-based marks do not work without converting them first.
+
+**A picture instead of a path.** Two nodes draw an image rather than a fill path:
+`antigravity` and `zustand`. Their sources live in `RASTER_SRC` in `index.js`; drop the file in
+`assets/logos/` and add it there.
 
 **Say what it was used on.** `js/stack-map/data/tool-projects.js` maps a node id to the
 project names shown in the card when the tool is selected.

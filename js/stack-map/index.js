@@ -9,12 +9,20 @@ import { lerp } from "./math.js";
 import { TUNE } from "./config.js";
 import { attachKeyboardNav } from "./keyboard.js";
 
-const AG_IMG_SRC = new URL(
-  "../../assets/brand/ahmed-atef-mark.png",
-  import.meta.url,
-).href;
-const agImg = typeof Image !== "undefined" ? new Image() : null;
-if (agImg) agImg.src = AG_IMG_SRC;
+// Two nodes draw a picture instead of a 24x24 fill path: the Antigravity mark, and the
+// Zustand bear, which is a rasterised SVG so it keeps its own colours.
+const RASTER_SRC = {
+  antigravity: new URL("../../assets/brand/ahmed-atef-mark.png", import.meta.url)
+    .href,
+  zustand: new URL("../../assets/logos/zustand.png", import.meta.url).href,
+};
+const rasters = {};
+if (typeof Image !== "undefined")
+  for (const [id, src] of Object.entries(RASTER_SRC)) {
+    const img = new Image();
+    img.src = src;
+    rasters[id] = img;
+  }
 
 const STAGE_MARKUP =
   '<div class="stk3d-stage"><canvas class="stk3d-canvas"></canvas>' +
@@ -150,7 +158,7 @@ export function mount(root) {
       NODES,
       paths,
       sides,
-      agImg,
+      rasters,
       act: S.hover || selId,
       near: S.hover || selId ? links(S.hover || selId) : [],
     });
