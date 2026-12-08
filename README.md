@@ -29,7 +29,7 @@ js/
     layout.js         3D positions, repulsion passes, edge curves
     math.js           bright(), lerp(), esc()
     data/
-      tool-icons.js     34 brand marks as 24x24 fill paths
+      tool-icons.js     41 marks as 24x24 fill paths (brand marks, plus six drawn here)
       tool-projects.js  what each tool was used on
       graph-spec.js     cores, hubs, leaves, shared foundations
 assets/
@@ -47,6 +47,26 @@ assets/
   node data is in `js/stack-map/data/`.
 - Slide navigation is `js/navigation.js`. If the app's button labels or slide class names
   ever change, change `js/dom-contract.js`, not the selectors.
+
+## Editing the stack map
+
+Everything the map shows comes from two data files.
+
+**Add or move a tool.** `js/stack-map/data/graph-spec.js` holds the nodes. Each entry is
+`[id, label, iconKey, hexColour]`, and leaves also carry a parent key through `SATS`.
+`iconKey` is a key in `tool-icons.js`; leave it `undefined` and the node shows a letter
+monogram instead.
+
+**Add an icon.** Add a key to `ICONS` in `js/stack-map/data/tool-icons.js` with a single
+SVG path string drawn on a 24x24 grid (y down). The renderer builds one `Path2D` per icon
+and fills it with the node's colour, so the path must be a filled shape: outlines and
+stroke-based marks do not work without converting them first.
+
+**Say what it was used on.** `js/stack-map/data/tool-projects.js` maps a node id to the
+project names shown in the card when the tool is selected.
+
+Positions in `graph-spec.js` are only a starting guess. `layout.js` relaxes them, and
+`config.js` holds every tuning number, so nothing needs to be tuned inside the renderer.
 
 ## Deploy
 

@@ -1,8 +1,8 @@
 // The shape of the map: cores, hubs, leaves, shared foundations, and what belongs to what.
 // Positions are starting guesses; layout.js relaxes them.
 export const CORES = [
-  ["fe", "Frontend", undefined, "72E6C2", [-2.6, 0.4, 1.8]],
-  ["be", "Backend", undefined, "F5B84B", [2.8, 0.5, 1.2]],
+  ["fe", "Frontend", "browserframe", "72E6C2", [-2.6, 0.4, 1.8]],
+  ["be", "Backend", "serverrack", "F5B84B", [2.8, 0.5, 1.2]],
 ];
 export const HUBS = [
   ["react", "React", "react", "61DAFB", [-5.0, 1.4, 2.6]],
@@ -19,14 +19,14 @@ export const SATS = {
     ["tailwind", "Tailwind", "tailwindcss", "06B6D4"],
     ["mui", "MUI", "mui", "007FFF"],
     ["chakra", "Chakra UI", "chakraui", "319795"],
-    ["rhf", "React Hook Form", undefined, "EC5990"],
+    ["rhf", "React Hook Form", "reacthookform", "EC5990"],
     ["zod", "Zod", "zod", "3E67B1"],
     ["storybook", "Storybook", "storybook", "FF4785"],
-    ["rn", "React Native", undefined, "61DAFB"],
+    ["rn", "React Native", "react", "61DAFB"],
   ],
   angular: [
-    ["rxjs", "RxJS", undefined, "B7178C"],
-    ["signals", "Signals", undefined, "DD0031"],
+    ["rxjs", "RxJS", "reactivex", "B7178C"],
+    ["signals", "Signals", "pulsetrace", "DD0031"],
     ["playwright", "Playwright", "playwright", "45BA4B"],
     ["primeng", "PrimeNG", "primeng", "03C4A1"],
     ["jasmine", "Jasmine", "jasmine", "8A4182"],
@@ -35,7 +35,7 @@ export const SATS = {
   node: [
     ["express", "Express", "express", "E8EAED"],
     ["graphql", "GraphQL", "graphql", "E10098"],
-    ["rest", "REST APIs", undefined, "6BA539"],
+    ["rest", "REST APIs", "twoway", "6BA539"],
   ],
   nest: [],
 };
@@ -52,8 +52,8 @@ export const SHARED = [
   ["prisma", "Prisma", "prisma", "5A67D8", [4.0, -3.8, -1.0]],
   ["drizzle", "Drizzle", "drizzle", "C5F74F", [6.8, -2.4, -1.6]],
   ["supabase", "Supabase", "supabase", "3ECF8E", [3.4, -4.2, 1.8]],
-  ["cr", "Code Review", undefined, "72E6C2", [3.0, 2.0, -3.6]],
-  ["ai", "AI", undefined, "A78BFA", [-1.2, -2.6, 4.0]],
+  ["cr", "Code Review", "reviewlens", "72E6C2", [3.0, 2.0, -3.6]],
+  ["ai", "AI", "sparkle", "A78BFA", [-1.2, -2.6, 4.0]],
   ["claude", "Claude", "claude", "D97757", [-3.2, -3.8, 4.2]],
   ["gpt", "GPT", "openai", "74AA9C", [0.8, -4.2, 4.0]],
   ["antigravity", "Antigravity", undefined, "4285F4", [-1.6, -4.8, 3.0]],

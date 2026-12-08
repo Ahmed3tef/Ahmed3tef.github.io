@@ -1,5 +1,5 @@
 // Projection, orbit state and hit testing.
-import { NARROW, SIZE } from "./config.js";
+import { CAM, NARROW, SIZE } from "./config.js";
 import { NODES } from "./graph.js";
 import { RH, YM } from "./layout.js";
 
@@ -19,25 +19,27 @@ export function createCamera({ state: S, viewport }) {
     return {
       x: W / 2 + x1 * k,
       y: H / 2 - y2 * k,
-      s: (k / 42) * (NARROW ? 1.55 : 1),
-      a: 0.3 + 0.7 * Math.min(1, Math.max(0, (z2 + 6) / 12)),
+      s: (k / CAM.scaleDivisor) * (NARROW ? CAM.narrowScale : 1),
+      a:
+        CAM.alphaBaseP3 +
+        CAM.alphaSpanP3 * Math.min(1, Math.max(0, (z2 - CAM.depthNear) / CAM.depthSpan)),
       z: z2,
     };
   };
   const project = () => {
     const { W, H } = viewport();
-    const cy = Math.cos(S.yaw + S.mx * 0.14),
-      sy = Math.sin(S.yaw + S.mx * 0.14);
-    const cp = Math.cos(S.pitch + S.my * 0.1),
-      sp = Math.sin(S.pitch + S.my * 0.1);
-    const f = Math.min(W, H * 1.35) * 1.02,
+    const cy = Math.cos(S.yaw + S.mx * CAM.parallaxYaw),
+      sy = Math.sin(S.yaw + S.mx * CAM.parallaxYaw);
+    const cp = Math.cos(S.pitch + S.my * CAM.parallaxPitch),
+      sp = Math.sin(S.pitch + S.my * CAM.parallaxPitch);
+    const f = Math.min(W, H * 1.35) * CAM.fitPad,
       D =
         Math.max(
           9,
           f /
             Math.min(
-              (W * (NARROW ? 0.47 : 0.6)) / RH,
-              (H * (NARROW ? 0.5 : 0.44)) / YM,
+              (W * (NARROW ? CAM.fitNarrow.x : CAM.fitWide.x)) / RH,
+              (H * (NARROW ? CAM.fitNarrow.y : CAM.fitWide.y)) / YM,
             ),
         ) * S.zoom;
     cam = { cy, sy, cp, sp, D, f };
@@ -50,12 +52,12 @@ export function createCamera({ state: S, viewport }) {
       const y2 = y0 * cp - z1 * sp,
         z2 = y0 * sp + z1 * cp;
       const k = f / Math.max(2, D - z2);
-      const depth = Math.min(1, Math.max(0, (z2 + 6) / 12));
+      const depth = Math.min(1, Math.max(0, (z2 - CAM.depthNear) / CAM.depthSpan));
       proj[n.id] = {
         x: W / 2 + x1 * k,
         y: H / 2 - y2 * k,
-        s: (k / 42) * (NARROW ? 1.55 : 1),
-        a: 0.28 + 0.72 * depth,
+        s: (k / CAM.scaleDivisor) * (NARROW ? CAM.narrowScale : 1),
+        a: CAM.alphaBase + CAM.alphaSpan * depth,
         z: z2,
       };
     }
@@ -65,8 +67,11 @@ export function createCamera({ state: S, viewport }) {
       bz = -1e9;
     for (const n of NODES) {
       const p = proj[n.id],
-        r = SIZE[n.kind] * p.s * 0.62;
-      if (Math.hypot(p.x - cx, p.y - cy) < Math.max(r, 14) && p.z > bz) {
+        r = SIZE[n.kind] * p.s * CAM.pickRadiusFactor;
+      if (
+        Math.hypot(p.x - cx, p.y - cy) < Math.max(r, CAM.pickMinPx) &&
+        p.z > bz
+      ) {
         bz = p.z;
         best = n.id;
       }

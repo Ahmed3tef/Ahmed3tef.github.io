@@ -21,16 +21,17 @@
     <meta name="twitter:description" content="Ahmed Atef, frontend engineer: React, Next.js and TypeScript." />
     <meta name="twitter:image" content="https://ahmed3tef.github.io/assets/brand/og-cover.png" />
 
-    <link rel="stylesheet" href="css/app.css" />
-    <link rel="stylesheet" href="css/site.css" />
-    <link rel="stylesheet" href="css/stack-map.css" />
+    <!-- ?v= busts the 10-minute Pages cache when a file changes: bump it with the commit. -->
+    <link rel="stylesheet" href="css/app.css?v=20261208" />
+    <link rel="stylesheet" href="css/site.css?v=20261208" />
+    <link rel="stylesheet" href="css/stack-map.css?v=20261208" />
   </head>
   <body>
     <div id="root"></div>
 
     <!-- The stack map loads first: the app calls window.StackMap.mount() while it renders. -->
-    <script type="module" src="js/stack-map/index.js"></script>
-    <script type="module" src="js/app.bundle.min.js"></script>
-    <script type="module" src="js/navigation.js"></script>
+    <script type="module" src="js/stack-map/index.js?v=20261208"></script>
+    <script type="module" src="js/app.bundle.min.js?v=20261208"></script>
+    <script type="module" src="js/navigation.js?v=20261208"></script>
   </body>
 </html>

@@ -28,3 +28,22 @@ export const TUNE = {
   canvasMinH: 360,
   maxDpr: 2,
 };
+
+// Camera projection: the numbers that used to be inline in camera.js, named once.
+export const CAM = {
+  parallaxYaw: 0.14,
+  parallaxPitch: 0.1,
+  scaleDivisor: 42,
+  narrowScale: 1.55,
+  fitPad: 1.02,
+  fitWide: { x: 0.6, y: 0.44 },
+  fitNarrow: { x: 0.47, y: 0.5 },
+  pickRadiusFactor: 0.62,
+  pickMinPx: 14,
+  depthNear: -6,
+  depthSpan: 12,
+  alphaBase: 0.28,
+  alphaSpan: 0.72,
+  alphaBaseP3: 0.3,
+  alphaSpanP3: 0.7,
+};
