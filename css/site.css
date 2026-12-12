@@ -67,8 +67,9 @@ body {
       below 900px and clamped it below 1100px), and their spacing tightens on
       short viewports.
    3. Anything that still does not fit gets .is-scrollable from
-      js/navigation.js and scrolls inside its slide; the wheel and swipe
-      handlers let that scroll finish before the deck changes slide.
+      js/navigation.js and scrolls inside its slide, with no scrollbar drawn;
+      the wheel, trackpad and swipe handlers let that scroll finish before the
+      deck changes slide.
 --------------------------------------------------------------------------- */
 
 /* 1. Footer rows stay inside the slide, and the slide keeps a bottom gap that
@@ -145,16 +146,15 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent;
-  scrollbar-gutter: stable;
+  /* No scrollbar is ever drawn, not even for a frame: the deck keeps a clean
+     edge, and the wheel, trackpad and swipe handlers walk the slide and then
+     move on to the next one. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .dk-slide > .is-scrollable::-webkit-scrollbar {
-  width: 6px;
-}
-.dk-slide > .is-scrollable::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--ink) 26%, transparent);
-  border-radius: 99px;
+  width: 0;
+  height: 0;
 }
 
 /* Short laptop viewports: the contact slide's display type shrinks with the

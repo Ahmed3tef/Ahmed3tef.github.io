@@ -19,20 +19,41 @@ export const GESTURE = {
 
 const slides = () => document.querySelectorAll(SLIDE);
 
+function activeIndex() {
+  const all = slides();
+  for (let i = 0; i < all.length; i++) {
+    if (all[i].classList.contains(SLIDE_ACTIVE)) return i;
+  }
+  return -1;
+}
+
+function overlayOn() {
+  const end = document.querySelector(END_OVERLAY);
+  return !!(end && end.classList.contains(END_OVERLAY_ON));
+}
+
 // A slide whose content is taller than the slide scrolls inside the slide.
-// The class is set from measurements, so a slide that fits never shows a
-// scrollbar and never captures a gesture it does not need.
+// The class is set from measurements, so a slide that fits never captures a
+// gesture it does not need.
 function activeContent() {
   const slide = document.querySelector(`${SLIDE}.${SLIDE_ACTIVE}`);
   return slide ? slide.firstElementChild : null;
 }
 
+function overflowOf(box) {
+  return box ? box.scrollHeight - box.clientHeight : 0;
+}
+
+// The deck re-renders once after its first paint (measured heading scales,
+// mounted map). Measuring before that marks a slide as overflowing for a frame,
+// so the class waits for the load event and two frames after it.
+let layoutReady = false;
+
 function measureActiveSlide() {
+  if (!layoutReady) return;
   const content = activeContent();
   if (!content) return;
-  // Measure with the class left in place: scrollHeight and clientHeight do not
-  // depend on it, and toggling would reset the reader's scroll position.
-  const overflows = content.scrollHeight - content.clientHeight > 2;
+  const overflows = overflowOf(content) > 2;
   if (overflows && !content.classList.contains(SCROLLABLE)) {
     content.classList.add(SCROLLABLE);
     content.scrollTop = 0;
@@ -41,31 +62,36 @@ function measureActiveSlide() {
   }
 }
 
-// The nearest ancestor (inside the active slide) that scrolls and can still
-// move in the given direction, or null.
-function scrollableFrom(target, dir) {
+function markLayoutReady() {
+  if (layoutReady) return;
+  layoutReady = true;
+  const run = () => {
+    measureActiveSlide();
+    setTimeout(measureActiveSlide, 120);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(run));
+}
+
+// The slide content that can still scroll in this direction, or null. Only an
+// element that really has room left keeps the gesture; otherwise the deck
+// takes it and moves on.
+function scrollerFrom(target, dir) {
   if (!target || typeof target.closest !== "function") return null;
   const box = target.closest(`.${SCROLLABLE}`);
-  if (!box) return null;
-  if (dir > 0) {
-    return box.scrollTop + box.clientHeight < box.scrollHeight - 1 ? box : null;
-  }
+  if (!box || overflowOf(box) < 2) return null;
+  if (dir > 0) return box.scrollTop + box.clientHeight < box.scrollHeight - 1 ? box : null;
   return box.scrollTop > 1 ? box : null;
 }
 
 function watchSlideContent() {
   // navigation.js can run before the app has committed its first render, so
   // wait for the deck, then follow its class changes and any change in the
-  // height of the active slide's content (fonts, images, rotation).
+  // height of the active slide's content (rotation, images, a resize).
   const attach = (deck) => {
     let timer = 0;
     const schedule = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        measureActiveSlide();
-        // Late webfonts and images can change the height after first paint.
-        setTimeout(measureActiveSlide, 250);
-      }, 40);
+      timer = setTimeout(measureActiveSlide, 60);
     };
     new MutationObserver(schedule).observe(deck, {
       attributes: true,
@@ -91,9 +117,7 @@ function watchSlideContent() {
       follow();
     }
     window.addEventListener("resize", schedule);
-    window.addEventListener("load", schedule);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
-    schedule();
   };
 
   const deck = document.querySelector(".dk");
@@ -157,8 +181,9 @@ export function initSlideNavigation() {
         acc = 0;
         awaitingIdle = false;
       }
-      // A slide that scrolls keeps the gesture until it reaches its end.
-      if (scrollableFrom(e.target, d)) return;
+      // A slide with room left to scroll keeps the gesture until it reaches
+      // its end; a slide that cannot scroll hands it to the deck.
+      if (scrollerFrom(e.target, d)) return;
       e.preventDefault();
       if (awaitingIdle || d === 0) return;
       acc += d;
@@ -172,11 +197,11 @@ export function initSlideNavigation() {
 
   let tsY = null;
   let tsX = null;
-  let tsInScroller = false;
+  let tsScroller = null;
   document.addEventListener(
     "touchstart",
     (e) => {
-      tsInScroller = !!(e.target && e.target.closest && e.target.closest(`.${SCROLLABLE}`));
+      tsScroller = null;
       if (e.target && e.target.closest && e.target.closest(STACK_MAP)) {
         tsY = null;
         return;
@@ -185,6 +210,8 @@ export function initSlideNavigation() {
         tsY = null;
         return;
       }
+      tsScroller =
+        e.target && e.target.closest ? e.target.closest(`.${SCROLLABLE}`) : null;
       tsY = e.touches[0].clientY;
       tsX = e.touches[0].clientX;
     },
@@ -194,31 +221,40 @@ export function initSlideNavigation() {
     "touchend",
     (e) => {
       if (tsY === null) return;
-      if (tsInScroller) {
-        tsY = null;
-        return;
-      }
       const t = e.changedTouches[0];
       const dy = tsY - t.clientY;
       const dx = tsX - t.clientX;
+      const dir = dy > 0 ? 1 : -1;
       tsY = null;
+      const held = tsScroller;
+      tsScroller = null;
       if (Math.abs(dy) < GESTURE.swipeMinPx) return;
       if (Math.abs(dy) <= Math.abs(dx) + GESTURE.swipeAxisSlopPx) return;
-      step(dy > 0 ? 1 : -1);
+      // A swipe that started inside a slide that can still scroll in this
+      // direction belongs to that scroll; once it is at its end, the deck moves.
+      if (scrollerFrom(held, dir)) return;
+      step(dir);
     },
     { passive: true },
   );
 
   window.addEventListener("keydown", (e) => {
     if (e.defaultPrevented) return;
-    if (e.key === "ArrowDown") {
-      if (step(1)) e.preventDefault();
-    } else if (e.key === "ArrowUp") {
-      if (step(-1)) e.preventDefault();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const dir = e.key === "ArrowDown" ? 1 : -1;
+      const box = scrollerFrom(activeContent(), dir);
+      if (box) {
+        box.scrollBy({ top: dir * box.clientHeight * 0.8, behavior: "smooth" });
+        e.preventDefault();
+        return;
+      }
+      if (step(dir)) e.preventDefault();
     }
   });
 
   watchSlideContent();
+  if (document.readyState === "complete") markLayoutReady();
+  else window.addEventListener("load", markLayoutReady, { once: true });
 
   return { step, measureActiveSlide };
 }
