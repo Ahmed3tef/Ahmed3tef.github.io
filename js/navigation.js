@@ -17,6 +17,12 @@ export const GESTURE = {
   swipeAxisSlopPx: 10,
 };
 
+// A few slides sit a hairline taller than the slide box at some viewport
+// sizes. That is not content anyone can read, and letting it capture a wheel
+// gesture costs the reader a scroll before the deck moves, so only a real
+// overflow makes a slide scroll.
+const OVERFLOW_MIN_PX = 24;
+
 const slides = () => document.querySelectorAll(SLIDE);
 
 function activeIndex() {
@@ -53,7 +59,7 @@ function measureActiveSlide() {
   if (!layoutReady) return;
   const content = activeContent();
   if (!content) return;
-  const overflows = overflowOf(content) > 2;
+  const overflows = overflowOf(content) > OVERFLOW_MIN_PX;
   if (overflows && !content.classList.contains(SCROLLABLE)) {
     content.classList.add(SCROLLABLE);
     content.scrollTop = 0;
@@ -78,7 +84,7 @@ function markLayoutReady() {
 function scrollerFrom(target, dir) {
   if (!target || typeof target.closest !== "function") return null;
   const box = target.closest(`.${SCROLLABLE}`);
-  if (!box || overflowOf(box) < 2) return null;
+  if (!box || overflowOf(box) <= OVERFLOW_MIN_PX) return null;
   if (dir > 0) return box.scrollTop + box.clientHeight < box.scrollHeight - 1 ? box : null;
   return box.scrollTop > 1 ? box : null;
 }
