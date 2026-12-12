@@ -1,0 +1,191 @@
+/* Full-screen layout.
+
+   This sheet deliberately overrides four declarations from app.css, which is the
+   generated design system and stays untouched:
+     .dk-wrap  max-width 1360px -> none       (fill the viewport)
+     .dk-wrap  adds height 100dvh, margin 0    (no letterboxing)
+     .dk       aspect-ratio 16/9 -> auto       (fill the viewport)
+     html/body adds height 100%, overscroll-behavior none, overflow hidden
+   Everything else here sizes the stack map host. */
+
+<style>
+      /* Full-screen layout: the deck fills the viewport instead of a capped 16:9 box. */
+      html,
+      body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+body {
+  overflow: hidden;
+}
+#root {
+  height: 100%;
+}
+.dk-wrap {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+}
+.dk {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* STACK slide: neural stack map fills the slide */
+.dk-stack3d {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.dk-stack3d-host {
+  --stk3d-height: calc(100dvh - var(--bar) - 4.4cqw);
+  --stk3d-height-mobile: calc(100dvh - var(--bar) - 4.4cqw);
+}
+@media (max-width: 720px) {
+  .dk-stack3d-host {
+    --stk3d-height: calc(100dvh - var(--bar) - 36px);
+    --stk3d-height-mobile: calc(100dvh - var(--bar) - 36px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Overflow and vertical-rhythm fixes (Dec 12 2026)
+
+   The deck fills the viewport, but app.css sizes its vertical metrics in
+   container-width units (cqw). On a viewport that is short for its width the
+   content is taller than the slide, .dk has overflow:hidden, and nothing could
+   scroll, so the bottom of a section was cut off.
+
+   1. Grids that put a footer row under a body row now use minmax(0, 1fr) for
+      the body row, so the body shrinks instead of pushing the footer off the
+      bottom edge.
+   2. The career entries keep their description at every width (app.css hid it
+      below 900px and clamped it below 1100px), and their spacing tightens on
+      short viewports.
+   3. Anything that still does not fit gets .is-scrollable from
+      js/navigation.js and scrolls inside its slide; the wheel and swipe
+      handlers let that scroll finish before the deck changes slide.
+--------------------------------------------------------------------------- */
+
+/* 1. Footer rows stay inside the slide, and the slide keeps a bottom gap that
+   does not eat the last row on a short viewport. */
+.dk-slide {
+  padding-bottom: min(2.2cqw, 2.4vh);
+}
+.dk-case,
+.dk-shots {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* 2. Career: every entry shows its full description at every width. */
+.dk-job p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
+@container dk (min-width: 721px) {
+  .dk-job p {
+    font-size: max(12px, min(1.05cqw, 15px));
+    line-height: 1.4;
+  }
+  .dk-job h3 {
+    font-size: max(16px, min(1.8cqw, 26px));
+  }
+  .dk-jobs {
+    margin-top: min(2cqw, 2.2vh);
+  }
+  .dk-job {
+    padding: min(1.1cqw, 1.5vh) 0;
+  }
+  .dk-career .dk-lg {
+    font-size: min(var(--fs-lg), 9.4vh);
+    line-height: 0.95;
+  }
+}
+
+/* Short laptop viewports: keep all six entries on one screen. */
+@media (min-width: 721px) and (max-height: 780px) {
+  .dk-career .dk-lg {
+    font-size: min(var(--fs-lg), 9vh);
+  }
+  .dk-career .dk-kicker {
+    margin-bottom: 12px;
+  }
+  .dk-jobs {
+    margin-top: 12px;
+  }
+  .dk-job {
+    padding: 10px 0;
+    gap: 5px;
+  }
+  .dk-job h3 {
+    font-size: max(16px, min(1.65cqw, 24px));
+  }
+  .dk-job p {
+    font-size: max(12px, min(1cqw, 14px));
+    line-height: 1.38;
+  }
+}
+
+@container dk (max-width: 720px) {
+  .dk-job p {
+    font-size: max(13px, 3.1cqw);
+    line-height: 1.45;
+  }
+}
+
+/* 3. Slide content that still does not fit scrolls inside the slide. */
+.dk-slide > .is-scrollable {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent;
+  scrollbar-gutter: stable;
+}
+.dk-slide > .is-scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+.dk-slide > .is-scrollable::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 99px;
+}
+
+/* Short laptop viewports: the contact slide's display type shrinks with the
+   viewport height so its links and footer stay on screen. */
+@media (max-height: 780px) {
+  .dk-contact .dk-xl {
+    font-size: min(var(--fs-xl), 11.5vh);
+  }
+  .dk-contact .dk-lead {
+    margin-top: min(2.6cqw, 2vh);
+  }
+  .dk-contact .dk-email {
+    margin-top: min(2.2cqw, 1.8vh);
+    font-size: max(20px, min(3.4cqw, 5.4vh));
+  }
+  .dk-links {
+    margin-top: min(2.2cqw, 1.8vh);
+  }
+}
+
+/* Very short desktop viewports (1280x600-class screens). */
+@media (min-width: 721px) and (max-height: 640px) {
+  .dk-career .dk-lg {
+    font-size: min(var(--fs-lg), 7.4vh);
+  }
+  .dk-job {
+    padding: 7px 0;
+    gap: 4px;
+  }
+  .dk-job p {
+    font-size: max(12px, min(0.92cqw, 13px));
+    line-height: 1.32;
+  }
+}
